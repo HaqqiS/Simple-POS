@@ -134,12 +134,13 @@ const CategoriesPage: NextPageWithLayout = () => {
               <AlertDialogHeader>
                 <AlertDialogTitle>Add New Category</AlertDialogTitle>
               </AlertDialogHeader>
-              <Form {...createCategoryForm}>
-                <CategoryForm
-                  onSubmit={handleSubmitCreateCategory}
-                  submitText="Create Category"
-                />
-              </Form>
+              {/* <Form {...createCategoryForm}> */}
+              <CategoryForm
+                onSubmit={handleSubmitCreateCategory}
+                submitText="Create Category"
+                form={createCategoryForm}
+              />
+              {/* </Form> */}
 
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -195,12 +196,14 @@ const CategoriesPage: NextPageWithLayout = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Edit Category</AlertDialogTitle>
           </AlertDialogHeader>
-          <Form {...editCategoryForm}>
-            <CategoryForm
-              onSubmit={handleSubmitEditCategory}
-              submitText="Edit Category"
-            />
-          </Form>
+          {/* <Form {...editCategoryForm}> */}
+          <CategoryForm
+            onSubmit={handleSubmitEditCategory}
+            submitText="Edit Category"
+            form={editCategoryForm}
+          />
+
+          {/* </Form> */}
 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
