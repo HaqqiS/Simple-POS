@@ -25,6 +25,7 @@ import { useForm } from "react-hook-form";
 import { productFormSchema, type ProductFormSchema } from "@/forms/product";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
+import { toast } from "sonner";
 
 const ProductsPage: NextPageWithLayout = () => {
   const [createProductDialogOpen, setCreateProductDialogOpen] = useState(false);
@@ -46,14 +47,16 @@ const ProductsPage: NextPageWithLayout = () => {
 
   // QUERIES & MUTATIONS =================================================
   const { data: dataProducts, isLoading: isLoadingProducts } =
-    api.product.getProducts.useQuery();
+    api.product.getProducts.useQuery({
+      categoryId: "all",
+    });
 
   const { mutate: createProduct, isPending: isPendingCreate } =
     api.product.createProduct.useMutation({
       onSuccess: async () => {
         await apiUtils.product.getProducts.invalidate();
         createProductForm.reset();
-        alert("Product created successfully!");
+        toast("Product created successfully!");
         setCreateProductDialogOpen(false);
       },
     });
@@ -63,14 +66,14 @@ const ProductsPage: NextPageWithLayout = () => {
       onSuccess: async () => {
         await apiUtils.product.getProducts.invalidate();
         setProductToDelete(null);
-        alert("Product deleted successfully!");
+        toast("Product deleted successfully!");
       },
     });
 
   //HANDLERS =================================================
   const handleSubmitCreateProduct = (values: ProductFormSchema) => {
     if (!uploadedCreateProductImageUrl) {
-      alert("please upload an image first");
+      toast("please upload an image first");
       return;
     }
 

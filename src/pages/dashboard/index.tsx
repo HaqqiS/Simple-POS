@@ -8,7 +8,6 @@ import { CategoryFilterCard } from "@/components/shared/category/CategoryFilterC
 import { CreateOrderSheet } from "@/components/shared/CreateOrderSheet";
 import { ProductMenuCard } from "@/components/shared/product/ProductMenuCard";
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, PRODUCTS } from "@/data/mock";
 import { Search, ShoppingCart } from "lucide-react";
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
@@ -16,6 +15,7 @@ import type { NextPageWithLayout } from "../_app";
 import { Button } from "@/components/ui/button";
 import { api } from "@/utils/api";
 import { useCartStore } from "@/store/cart";
+import { toast } from "sonner";
 
 const DashboardPage: NextPageWithLayout = () => {
   const cartStore = useCartStore();
@@ -26,7 +26,11 @@ const DashboardPage: NextPageWithLayout = () => {
 
   //QUERIES & MUTATIONS
   const { data: dataProducts, isLoading: isLoadingProducts } =
-    api.product.getProducts.useQuery();
+    api.product.getProducts.useQuery({
+      categoryId: selectedCategory,
+    });
+
+  const { data: dataCategories } = api.category.getCategories.useQuery();
 
   const handleCategoryClick = (categoryId: string) => {
     setSelectedCategory(categoryId);
@@ -38,7 +42,7 @@ const DashboardPage: NextPageWithLayout = () => {
     );
 
     if (!productToAdd) {
-      alert("Product not found");
+      toast("Product not found");
       return;
     }
 
@@ -62,6 +66,10 @@ const DashboardPage: NextPageWithLayout = () => {
   //     return categoryMatch && searchMatch;
   //   });
   // }, [selectedCategory, searchQuery]);
+
+  const totalProducts = dataCategories?.reduce((prev, cur) => {
+    return prev + cur._count.Products;
+  }, 0);
 
   return (
     <>
@@ -97,11 +105,28 @@ const DashboardPage: NextPageWithLayout = () => {
         </div>
 
         <div className="flex space-x-4 overflow-x-auto pb-2">
-          {CATEGORIES.map((category) => (
+          {/* {CATEGORIES.map((category) => (
             <CategoryFilterCard
               key={category.id}
               name={category.name}
               productCount={category.count}
+              isSelected={selectedCategory === category.id}
+              onClick={() => handleCategoryClick(category.id)}
+            />
+          ))} */}
+
+          <CategoryFilterCard
+            key="all"
+            name="All Products"
+            productCount={totalProducts ?? 0}
+            isSelected={selectedCategory === "all"}
+            onClick={() => handleCategoryClick("all")}
+          />
+          {dataCategories?.map((category) => (
+            <CategoryFilterCard
+              key={category.id}
+              name={category.name}
+              productCount={category._count.Products}
               isSelected={selectedCategory === category.id}
               onClick={() => handleCategoryClick(category.id)}
             />

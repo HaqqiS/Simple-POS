@@ -23,6 +23,7 @@ import {
 import { PaymentQRCode } from "./PaymentQrCode";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/utils/api";
+import { toast } from "sonner";
 
 type OrderItemProps = {
   id: string;
@@ -83,8 +84,7 @@ export const CreateOrderSheet = ({
   onOpenChange,
 }: CreateOrderSheetProps) => {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
-  const [paymentInfoLoading, setPaymentInfoLoading] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  // const [paymentInfoLoading, setPaymentInfoLoading] = useState(false);
 
   const cartStore = useCartStore();
 
@@ -95,14 +95,39 @@ export const CreateOrderSheet = ({
   const grandTotal = useMemo(() => subtotal + tax, [subtotal, tax]);
 
   //MUTATION
-  const { mutate: createOrder, data: createOrderResponse } =
-    api.order.createOrder.useMutation({
+  const {
+    mutate: createOrder,
+    data: createOrderResponse,
+    isPending: isPendingCreateOrder,
+  } = api.order.createOrder.useMutation({
+    onSuccess: () => {
+      toast("Order created successfully!");
+      setPaymentDialogOpen(true);
+    },
+  });
+
+  const { mutate: simulatePayment, isPending: isPendingSimulatePayment } =
+    api.order.simulatePayment.useMutation({
       onSuccess: () => {
-        alert("Order created successfully!");
-        setPaymentDialogOpen(true);
+        toast("Payment simulated successfully!");
       },
     });
 
+  const {
+    mutate: checkOrderPaymentStatus,
+    data: orderPaymentStatus,
+    isPending: isPendingCheckOrderPaymentStatus,
+    reset: resetOrderPaymentStatus,
+  } = api.order.checkOrderPaymentStatus.useMutation({
+    onSuccess: (orderPaymentStatus) => {
+      if (orderPaymentStatus) {
+        cartStore.clearCart();
+        return;
+      }
+    },
+  });
+
+  //HANDLERS
   const handleCreateOrder = () => {
     createOrder({
       orderItems: cartStore.items.map((item) => {
@@ -112,15 +137,26 @@ export const CreateOrderSheet = ({
         };
       }),
     });
-    // setPaymentDialogOpen(true);
-    // setPaymentInfoLoading(true);
-    // setTimeout(() => {
-    //   setPaymentInfoLoading(false);
-    // }, 3000);
+  };
+
+  const handleSimulatePayment = () => {
+    if (!createOrderResponse) return;
+    simulatePayment({ orderId: createOrderResponse?.order.id });
   };
 
   const handleRefresh = () => {
-    setPaymentSuccess(true);
+    if (!createOrderResponse) return;
+
+    checkOrderPaymentStatus({
+      orderId: createOrderResponse?.order.id,
+    });
+    // setPaymentSuccess(true);
+  };
+
+  const handlePaymentCloseDialog = () => {
+    setPaymentDialogOpen(false);
+    onOpenChange(false);
+    resetOrderPaymentStatus();
   };
 
   return (
@@ -171,6 +207,7 @@ export const CreateOrderSheet = ({
               size="lg"
               className="mt-8 w-full"
               onClick={handleCreateOrder}
+              disabled={isPendingCreateOrder}
             >
               Create Order
             </Button>
@@ -183,7 +220,7 @@ export const CreateOrderSheet = ({
           <div className="flex flex-col items-center justify-center gap-4">
             <p className="text-lg font-medium">Finish Payment</p>
 
-            {paymentInfoLoading ? (
+            {isPendingSimulatePayment ? (
               <div className="flex flex-col items-center justify-center gap-2">
                 <div className="border-primary h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-l-2" />
 
@@ -191,11 +228,21 @@ export const CreateOrderSheet = ({
               </div>
             ) : (
               <>
-                <Button variant="link" onClick={handleRefresh}>
-                  Refresh
-                </Button>
+                {!orderPaymentStatus && (
+                  <Button
+                    variant="link"
+                    onClick={handleRefresh}
+                    disabled={isPendingCheckOrderPaymentStatus}
+                  >
+                    {isPendingCheckOrderPaymentStatus ? (
+                      <div className="border-primary h-4 w-4 animate-spin rounded-full border-t-2 border-b-2 border-l-2" />
+                    ) : (
+                      "Refresh"
+                    )}
+                  </Button>
+                )}
 
-                {!paymentSuccess ? (
+                {!orderPaymentStatus ? (
                   <PaymentQRCode
                     qrString={createOrderResponse?.qrString ?? ""}
                   />
@@ -210,20 +257,26 @@ export const CreateOrderSheet = ({
                 <p className="text-muted-foreground text-sm">
                   Transaction ID: {createOrderResponse?.order.id}
                 </p>
+                {!orderPaymentStatus && (
+                  <Button variant={"link"} onClick={handleSimulatePayment}>
+                    Simulate Payment
+                  </Button>
+                )}
               </>
             )}
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button
-                disabled={paymentInfoLoading}
-                variant="outline"
-                className="w-full"
-              >
-                Done
-              </Button>
-            </AlertDialogCancel>
+            {/* <AlertDialogCancel asChild> */}
+            <Button
+              disabled={isPendingSimulatePayment}
+              variant="outline"
+              className="w-full"
+              onClick={handlePaymentCloseDialog}
+            >
+              Done
+            </Button>
+            {/* </AlertDialogCancel> */}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

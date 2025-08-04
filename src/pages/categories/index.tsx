@@ -25,6 +25,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { NextPageWithLayout } from "../_app";
 import { api } from "@/utils/api";
+import { toast } from "sonner";
 
 const CategoriesPage: NextPageWithLayout = () => {
   const [createCategoryDialogOpen, setCreateCategoryDialogOpen] =
@@ -54,7 +55,7 @@ const CategoriesPage: NextPageWithLayout = () => {
         await apiUtils.category.getCategories.invalidate();
         setCreateCategoryDialogOpen(false);
         createCategoryForm.reset();
-        alert("Category created successfully!");
+        toast("Category created successfully!");
       },
     });
 
@@ -63,7 +64,7 @@ const CategoriesPage: NextPageWithLayout = () => {
       onSuccess: async () => {
         await apiUtils.category.getCategories.invalidate();
         setCategoryToDelete(null);
-        alert("Category deleted successfully!");
+        toast("Category deleted successfully!");
       },
     });
 
@@ -74,7 +75,7 @@ const CategoriesPage: NextPageWithLayout = () => {
         setEditCategoryDialogOpen(false);
         editCategoryForm.reset();
         setCategoryToEdit(null);
-        alert("Category edited successfully!");
+        toast("Category edited successfully!");
       },
     });
 

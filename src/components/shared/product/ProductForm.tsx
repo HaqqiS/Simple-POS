@@ -20,6 +20,7 @@ import { api } from "@/utils/api";
 import { SelectValue } from "@radix-ui/react-select";
 import { type ChangeEvent } from "react";
 import { useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 
 type ProductFormProps = {
   onSubmit: (values: ProductFormSchema) => void;
@@ -53,7 +54,7 @@ export const ProductForm = ({
       });
 
       onChangeImageUrl(imageUrl);
-      alert("Uploaded Image");
+      toast("Uploaded Image");
     }
   };
 

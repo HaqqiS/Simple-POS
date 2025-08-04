@@ -16,18 +16,17 @@ const handler: NextApiHandler = async (req, res) => {
   if (req.method !== "POST") return;
 
   const headers = req.headers;
-  const webHookToken = headers["x-callback-token"];
+  const webhookToken = headers["x-callback-token"];
+  const body = req.body as XenditWebhookBody;
 
-  if (webHookToken !== process.env.XENDIT_WEBHOOK_TOKEN) {
+  if (webhookToken !== process.env.XENDIT_WEBHOOK_TOKEN) {
     return res.status(401);
   }
-
-  const body = req.body as XenditWebhookBody;
 
   // 1. find order by payment_request_id
   // 2. update order status based on body.data.status
   const order = await db.order.findUnique({
-    where: { id: body.data.payment_request_id },
+    where: { id: body.data.reference_id },
   });
 
   if (!order) {
